@@ -35,6 +35,14 @@ h1{font-weight:400;font-size:min(11.8vw,15.2vh,176px);line-height:.98;letter-spa
 .low{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(32px,5vw,88px);margin-top:auto;align-items:end}
 .say{text-wrap:balance;font-size:clamp(28px,3.3vw,54px);line-height:1.14;letter-spacing:-.018em}
 .say p+p{margin-top:.5em}
+.say{display:grid;align-items:end}
+.pair{grid-area:1/1;visibility:hidden}
+.pair.on{visibility:visible}
+.more .say{cursor:pointer}
+.next{position:relative;margin-left:.35em;padding:0;border:0;background:none;color:var(--pen);font:inherit;line-height:1;cursor:pointer;vertical-align:-.06em}
+.next::after{content:"";position:absolute;inset:-12px}
+.next svg{display:block;width:.72em;height:.72em;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){.say:hover .next svg{transform:rotate(60deg)}}
 s{text-decoration:none;background:linear-gradient(var(--pen),var(--pen)) no-repeat 0 56%/100% .085em}
 .info p+p{margin-top:.75em}
 .info a{text-underline-offset:.18em;text-decoration-thickness:.07em}
@@ -48,15 +56,18 @@ s{text-decoration:none;background:linear-gradient(var(--pen),var(--pen)) no-repe
 @keyframes off{20%{transform:translateY(10px) rotate(3deg)}to{transform:translateY(420px) rotate(19deg);opacity:0}}
 a:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){
-  s{animation:pen .75s .7s cubic-bezier(.6,0,.3,1) backwards}
-  .better{animation:in .5s 1.5s ease-out backwards}
+  .pair.on s{animation:pen .6s var(--d,.7s) cubic-bezier(.6,0,.3,1) backwards}
+  .pair.on .better{animation:in .4s calc(var(--d,.7s) + .7s) ease-out backwards}
   @keyframes pen{from{background-size:0 .085em}}
   @keyframes in{from{opacity:0;transform:translateY(.25em)}}
 }
-@media (prefers-reduced-motion:reduce){.strips a,.strips a.off{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.next svg,.strips a,.strips a.off{transition:none;animation:none}}
 @media (max-width:700px){
   .low{grid-template-columns:1fr;gap:30px}
   .info{order:-1}
+  .say{font-size:min(6.3vw,40px);white-space:nowrap}
+  .strips{height:186px}
+  .strips span{font-size:14px}
   .strips a:nth-child(n+8){display:none}
 }
 @media (min-width:701px) and (max-height:800px){.sheet{padding-top:22px}h1{margin:20px 0 26px -.04em}.say{font-size:clamp(28px,2.8vw,40px)}.page{font-size:18px}.strips{height:186px}.strips span{font-size:13.5px}}
@@ -70,8 +81,22 @@ a:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
   <h1>Un’ora di inglese,<br>nel weekend.</h1>
   <div class="low">
     <div class="say" lang="en">
-      <p><s>I have a doubt.</s></p>
-      <p class="better">Can I just check something?</p>
+      <div class="pair on">
+        <p><s>I have a doubt.</s></p>
+        <p class="better">Can I just check something?</p>
+      </div>
+      <div class="pair">
+        <p><s>I didn’t understand.</s></p>
+        <p class="better">Sorry, what was that?</p>
+      </div>
+      <div class="pair">
+        <p><s>It is not possible.</s></p>
+        <p class="better">I’m afraid we can’t.</p>
+      </div>
+      <div class="pair">
+        <p><s>I propose to postpone.</s></p>
+        <p class="better">Shall we do it another day?</p>
+      </div>
     </div>
     <div class="info">
       <p>Si parla di quello che vuoi, in videochiamata.</p>
@@ -83,6 +108,21 @@ a:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
 </div>
 <script>
 document.querySelectorAll('.strips a').forEach(function(a){a.addEventListener('click',function(){a.classList.add('off')})});
+
+// Tap the sentences, or the red arrow, for another pair.
+(function(){
+  var say=document.querySelector('.say'),pairs=say.querySelectorAll('.pair'),i=0,b=document.createElement('button');
+  b.type='button';b.className='next';b.lang='it';b.setAttribute('aria-label','Un altro esempio');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L21 9M21 3v6h-6"/></svg>';
+  pairs[0].lastElementChild.append(b);document.body.classList.add('more');say.setAttribute('aria-live','polite');
+  say.addEventListener('click',function(){
+    if(String(getSelection()))return;
+    var focused=document.activeElement===b;
+    pairs[i].classList.remove('on');i=(i+1)%pairs.length;
+    say.style.setProperty('--d','.45s');pairs[i].lastElementChild.append(b);pairs[i].classList.add('on');
+    if(focused)b.focus({preventScroll:true});
+  });
+})();
 </script>
 </body>
 </html>
